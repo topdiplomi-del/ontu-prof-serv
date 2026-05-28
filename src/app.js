@@ -14,7 +14,7 @@ app.use(cors());
 // ─────────────────────────────────────────────────────────────────────────────
 // DATABASE
 // ─────────────────────────────────────────────────────────────────────────────
-
+console.log(Object.keys(process.env).sort());
 console.log({
   DB_HOST: process.env.DB_HOST,
   DB_PORT: process.env.DB_PORT,
