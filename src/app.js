@@ -19,9 +19,10 @@ app.use((req, res, next) => {
 		: null;
 
 	if (origin) {
-		const allow = !allowed || allowed.includes(origin) ? origin : allowed[0];
-		res.setHeader('Access-Control-Allow-Origin', allow);
-		res.setHeader('Vary', 'Origin');
+		if (!allowed || allowed.includes(origin)) {
+			res.setHeader('Access-Control-Allow-Origin', origin);
+			res.setHeader('Vary', 'Origin');
+		}
 	} else {
 		res.setHeader('Access-Control-Allow-Origin', '*');
 	}
