@@ -9,21 +9,40 @@ configDotenv();
 
 const app = express();
 
-const corsOptions = {
-	origin: process.env.ALLOWED_ORIGINS
+// Manual CORS — runs before any routing or other middleware.
+// This is intentionally explicit so it survives double-slash redirects
+// and other edge cases where the cors() package might not fire in time.
+app.use((req, res, next) => {
+	const origin = req.headers.origin;
+	const allowed = process.env.ALLOWED_ORIGINS
 		? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
-		: true,
-	methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-	allowedHeaders: ['Content-Type', 'Authorization'],
-	credentials: true,
-};
+		: null;
 
-app.use(cors(corsOptions));
-app.options(/.*/, cors(corsOptions));
+	if (origin) {
+		const allow = !allowed || allowed.includes(origin) ? origin : allowed[0];
+		res.setHeader('Access-Control-Allow-Origin', allow);
+		res.setHeader('Vary', 'Origin');
+	} else {
+		res.setHeader('Access-Control-Allow-Origin', '*');
+	}
 
-// Normalize double-slash URLs (e.g. //api/... → /api/...)
-app.use((req, _res, next) => {
+	res.setHeader('Access-Control-Allow-Credentials', 'true');
+	res.setHeader(
+		'Access-Control-Allow-Methods',
+		'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+	);
+	res.setHeader(
+		'Access-Control-Allow-Headers',
+		'Content-Type,Authorization',
+	);
+
+	if (req.method === 'OPTIONS') {
+		return res.sendStatus(204);
+	}
+
+	// Normalize double-slash URLs (e.g. //api/... → /api/...)
 	req.url = req.url.replace(/\/\/+/g, '/');
+
 	next();
 });
 
