@@ -8,19 +8,30 @@ import bcrypt from 'bcryptjs';
 configDotenv();
 
 const app = express();
+
+const corsOptions = {
+	origin: process.env.ALLOWED_ORIGINS
+		? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+		: true,
+	methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+	allowedHeaders: ['Content-Type', 'Authorization'],
+	credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+
+// Normalize double-slash URLs (e.g. //api/... → /api/...)
+app.use((req, _res, next) => {
+	req.url = req.url.replace(/\/\/+/g, '/');
+	next();
+});
+
 app.use(express.json());
-app.use(cors());
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DATABASE
 // ─────────────────────────────────────────────────────────────────────────────
-console.log(Object.keys(process.env).sort());
-console.log({
-  DB_HOST: process.env.DB_HOST,
-  DB_PORT: process.env.DB_PORT,
-  DB_NAME: process.env.DB_NAME,
-  DATABASE_URL: process.env.DATABASE_URL,
-});
 
 const pool = new Pool(
 	process.env.DATABASE_URL
