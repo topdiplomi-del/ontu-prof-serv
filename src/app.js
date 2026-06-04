@@ -19,7 +19,7 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 
 // Normalize double-slash URLs (e.g. //api/... → /api/...)
 app.use((req, _res, next) => {
